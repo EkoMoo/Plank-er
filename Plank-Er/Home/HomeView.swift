@@ -149,7 +149,9 @@ struct HomeView: View {
                                                         .font(.caption2)
                                                         .bold()
                                                         .foregroundColor(.white)
-                                                        .rotationEffect(.degrees(-90)),
+                                                        .rotationEffect(.degrees(-90))
+                                                        .offset(y: -20)
+                                                    ,
                                                     alignment: .bottom
                                                 )
                                         }

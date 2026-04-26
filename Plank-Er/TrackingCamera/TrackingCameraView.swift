@@ -7,6 +7,7 @@ struct TrackingCam: View {
     @State private var remainingSeconds: Int
     @State private var elapsedSeconds: Int = 0
     @State private var hasStarted: Bool = false
+    @State private var showInstruction: Bool = true
     @State private var navigateToResult = false
     @State private var timerTask: Task<Void, Never>? = nil
 
@@ -25,6 +26,7 @@ struct TrackingCam: View {
             Color(.systemBackground).ignoresSafeArea()
 
             VStack(spacing: 0) {
+                
 
                 Text(displayTime)
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
@@ -37,30 +39,39 @@ struct TrackingCam: View {
 
                 Spacer()
 
-                Text("Place your phone in landscape mode,\n1 meter away from your plank spot")
+                Text(hasStarted ? "Timer will start once plank position is detected" : "Place your phone in landscape mode,\n1 meter away from your plank spot")
                     .font(.title3)
                     .bold()
                     .foregroundColor(Color(uiColor: .darkGray))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
+                    .opacity(showInstruction ? 1 : 0)
+                    .animation(.easeInOut, value: hasStarted)
+                    .animation(.easeInOut, value: showInstruction)
 
                 Spacer()
 
-                if !hasStarted {
-                    Button {
-                        startCountdown()
-                    } label: {
-                        Text("Ready")
-                            .font(.system(size: 17, weight: .semibold, design: .rounded))
-                            .foregroundColor(.white)
-                            .frame(width: 140, height: 48)
-                            .background(
-                                Capsule()
-                                    .fill(Color(red: 3/255, green: 174/255, blue: 176/255))
-                            )
+                    ZStack {
+                        Button {
+                            startCountdown()
+                        } label: {
+                            Text("Ready")
+                                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                                .foregroundColor(.white)
+                                .frame(width: 140, height: 48)
+                                .background(
+                                    Capsule()
+                                        .fill(Color(red: 3/255, green: 174/255, blue: 176/255))
+                                )
+                        }
+                        .opacity(hasStarted ? 0 : 1)
+                        .disabled(hasStarted)
+                        
+
                     }
+                    .animation(.easeInOut(duration: 0.3), value: hasStarted)
                     .padding(.bottom, 48)
-                }
+                
             }
         }
         .navigationBarBackButtonHidden(true)
@@ -80,6 +91,13 @@ struct TrackingCam: View {
         hasStarted = true
         remainingSeconds = totalSeconds
         elapsedSeconds = 0
+        
+        Task {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            await MainActor.run {
+                showInstruction = false
+            }
+        }
 
         timerTask = Task {
             var count = totalSeconds
